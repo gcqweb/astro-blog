@@ -5,6 +5,8 @@ import vue from '@astrojs/vue';
 
 import expressiveCode from 'astro-expressive-code';
 
+import cloudflare from '@astrojs/cloudflare';
+
 // https://astro.build/config
 export default defineConfig({
   integrations: [
@@ -15,7 +17,10 @@ export default defineConfig({
       themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
     })
   ],
+
   devToolbar: {
     enabled: false
-  }
+  },
+
+  adapter: cloudflare()
 });
