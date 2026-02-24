@@ -1,0 +1,357 @@
+---
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('blog');
+const searchData = posts.map(post => ({
+  title: post.data.title,
+  slug: post.slug,
+  description: post.data.description || '',
+  category: post.data.category || ''
+}));
+---
+
+<!-- 搜索按钮 -->
+<button id="search-trigger" class="search-trigger" aria-label="Open search">
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+</button>
+
+<!-- 搜索浮层 -->
+<div id="search-modal" class="search-modal">
+  <div class="search-overlay"></div>
+  <div class="search-dialog">
+    <div class="search-header">
+      <div class="search-input-wrapper">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input 
+          type="text" 
+          id="search-input" 
+          placeholder="搜索文章..." 
+          aria-label="Search posts" 
+          autocomplete="off" 
+          spellcheck="false"
+        />
+        <button id="search-close" class="search-close-btn" aria-label="Close search">Esc</button>
+      </div>
+    </div>
+    <div id="search-results" class="search-results-list">
+      <div class="search-empty">请输入关键字搜索...</div>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ searchData }}>
+  function initSearch() {
+    const trigger = document.getElementById('search-trigger');
+    const modal = document.getElementById('search-modal');
+    const input = document.getElementById('search-input');
+    const closeBtn = document.getElementById('search-close');
+    const overlay = modal?.querySelector('.search-overlay');
+    const resultsContainer = document.getElementById('search-results');
+
+    if (!trigger || !modal || !input || !resultsContainer) return;
+
+    // 将模态框移动到 body 根部，避免受到 header transform 的影响
+    if (modal.parentElement !== document.body) {
+      document.body.appendChild(modal);
+    }
+
+    const openSearch = () => {
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      input.setAttribute('autocomplete', 'off');
+      setTimeout(() => input.focus(), 100);
+    };
+
+    const closeSearch = () => {
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+      input.value = '';
+      renderResults([]);
+      resultsContainer.innerHTML = '<div class="search-empty">请输入关键字搜索...</div>';
+    };
+
+    trigger.addEventListener('click', openSearch);
+    closeBtn?.addEventListener('click', closeSearch);
+    overlay?.addEventListener('click', closeSearch);
+
+    // 快捷键支持
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('active')) {
+        closeSearch();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        openSearch();
+      }
+    });
+
+    const highlightMatch = (text, query) => {
+      if (!query) return text;
+      const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      return text.replace(regex, '<mark>$1</mark>');
+    };
+
+    const renderResults = (results, query = '') => {
+      if (results.length === 0) {
+        if (query) {
+          resultsContainer.innerHTML = '<div class="search-empty">未找到相关文章</div>';
+        } else {
+          resultsContainer.innerHTML = '<div class="search-empty">请输入关键字搜索...</div>';
+        }
+        return;
+      }
+
+      resultsContainer.innerHTML = results.map(post => `
+        <a href="/posts/${post.slug}" class="search-result-item">
+          <div class="result-row-1">
+            <span class="result-title">${highlightMatch(post.title, query)}</span>
+            ${post.category ? `<span class="result-badge">${highlightMatch(post.category, query)}</span>` : ''}
+          </div>
+          <div class="result-row-2">
+            ${highlightMatch(post.description || '暂无描述', query)}
+          </div>
+        </a>
+      `).join('');
+    };
+
+    input.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      if (!query) {
+        renderResults([], '');
+        return;
+      }
+
+      const filtered = searchData.filter(post => 
+        post.title.toLowerCase().includes(query) || 
+        post.description.toLowerCase().includes(query) ||
+        post.category.toLowerCase().includes(query)
+      );
+
+      renderResults(filtered, query);
+    });
+  }
+
+  // 初始化
+  initSearch();
+  // 适配 Astro ViewTransitions
+  document.addEventListener('astro:after-swap', initSearch);
+</script>
+
+<style is:global>
+  /* 触发按钮 */
+  .search-trigger {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+  }
+
+  .search-trigger:hover {
+    background-color: var(--border-color);
+    color: var(--accent-color);
+    transform: scale(1.05);
+  }
+
+  /* 模态框基础 */
+  .search-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .search-modal.active {
+    display: flex;
+  }
+
+  .search-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.4);
+    /*backdrop-filter: blur(4px);*/
+  }
+
+  /* 搜索框主体 */
+  .search-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    margin-top: 8vh; /* 让搜索框稍微偏上一点，视觉体验更好 */
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .search-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .search-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-color);
+    padding: 4px 12px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .search-input-wrapper:focus-within {
+    border-color: var(--accent-color);
+  }
+
+  .search-icon {
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  #search-input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-main);
+    font-size: 16px;
+    padding: 8px 0;
+    outline: none;
+    width: 100%;
+  }
+
+  .search-close-btn {
+    font-size: 12px;
+    padding: 4px 8px;
+    background: var(--border-color);
+    color: var(--text-muted);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* 结果列表外层容器 */
+  .search-results-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  /* 
+   * ======= 动态渲染内容样式 =======
+   * Astro 的局域 CSS (Scoped CSS) 无法作用于 JS `innerHTML` 动态渲染的元素。
+   * 必须使用 `:global()` 包裹这些动态生成的类名，否则样式将会失效！
+   */
+  .search-results-list .search-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .search-results-list .search-result-item {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+    border-radius: 12px;
+    text-decoration: none;
+    margin-bottom: 4px;
+    /* 增加 transition 让悬停平滑过渡 */
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* 悬停微动效果 */
+  .search-results-list .search-result-item:hover {
+    background: var(--tag-bg, rgba(99, 102, 241, 0.08));
+    /* 向右微动 4px */
+    transform: translateX(2px);
+  }
+
+  /* 第一行布局 */
+  .search-results-list .result-row-1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  /* 标题：不换行，超出省略号 */
+  .search-results-list .result-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    /* 关键：flex:1 和 min-width: 0 保证超出部分变省略号，不把徽章挤出屏幕 */
+    flex: 1;
+    min-width: 0; 
+  }
+
+  /* 分类标签 */
+  .search-results-list .result-badge {
+    padding: 2px 8px;
+    background: var(--bg-color);
+    color: var(--accent-color);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 1px solid var(--border-color);
+    /* 关键：防止 flex 容器空间不足时将分类标签压缩 */
+    flex-shrink: 0; 
+  }
+
+  /* 第二行描述：不换行，超出省略号 */
+  .search-results-list .result-row-2{
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+  }
+
+  /* 全局搜索高亮词样式 */
+  mark {
+    background: rgba(99, 102, 241, 0.2); /* 柔和的高亮底色 */
+    color: var(--accent-color);
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 0 4px;
+    margin: 0 1px;
+    box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.1);
+  }
+
+  /* 自定义内部滚动条，视觉更统一 */
+  .search-results-list::-webkit-scrollbar {
+    width: 6px;
+  }
+  .search-results-list::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 10px;
+  }
+</style>

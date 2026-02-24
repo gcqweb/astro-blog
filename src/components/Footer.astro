@@ -1,0 +1,25 @@
+---
+const currentYear = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="footer-container">
+    <p>&copy; 2022 - {currentYear} 走码观花 版权所有&emsp;&nbsp;皖ICP备2022008051号-1</p>
+  </div>
+</footer>
+
+<style>
+.footer {
+  padding: 1rem 2rem;
+  border-top: 1px solid var(--border-color);
+  margin-top: 2rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  transition: border-color 0.3s;
+}
+
+.footer-container {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+}
+</style>

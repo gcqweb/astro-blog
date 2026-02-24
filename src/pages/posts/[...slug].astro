@@ -1,0 +1,655 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+
+export async function getStaticPaths() {
+    const blogEntries = await getCollection("blog");
+    return blogEntries.map((entry) => ({
+        params: { slug: entry.slug },
+        props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await entry.render();
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<Layout title={`${entry.data.title} | ECHO.`}>
+    <main class="article-container">
+        <article>
+            <!-- 文章头部 -->
+            <header class="article-header">
+                <h1 class="article-title">{entry.data.title}</h1>
+                <div class="article-meta">
+                    <span class="meta-item">
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <rect
+                                x="3"
+                                y="4"
+                                width="18"
+                                height="18"
+                                rx="2"
+                                ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        {entry.data.pubDate}
+                        {
+                            entry.data.category && (
+                                <div class="tags">
+                                    <span class="tag">
+                                        {entry.data.category}
+                                    </span>
+                                </div>
+                            )
+                        }
+                    </span>
+                </div>
+            </header>
+
+            <!-- 文章正文 -->
+            <div class="article-content">
+                <Content />
+            </div>
+        </article>
+    </main>
+
+    <aside class="toc-sidebar">
+        {
+            toc.length > 0 && (
+                <nav class="toc-container" id="toc">
+                    <div class="toc-title">目录</div>
+                    <ul class="toc-list">
+                        {toc.map((h) => (
+                            <li class={`toc-item depth-${h.depth}`}>
+                                <a href={`#${h.slug}`} data-slug={h.slug}>
+                                    {h.text}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            )
+        }
+    </aside>
+
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        ↑
+    </button>
+</Layout>
+
+<script>
+    const setupScroll = () => {
+        const backToTop = document.getElementById("backToTop");
+        const tocLinks = document.querySelectorAll(".toc-list a");
+        const headings = Array.from(
+            document.querySelectorAll(
+                ".article-content h2, .article-content h3",
+            ),
+        );
+
+        const handleScroll = () => {
+            const winScroll =
+                window.pageYOffset || document.documentElement.scrollTop;
+
+            // 返回顶部按钮
+            if (winScroll > 300) {
+                backToTop?.classList.add("visible");
+            } else {
+                backToTop?.classList.remove("visible");
+            }
+
+            // 目录高亮逻辑
+            let activeSlug = "";
+            const scrollBottom = window.innerHeight + winScroll;
+            const isBottom =
+                scrollBottom >= document.documentElement.scrollHeight - 50;
+
+            if (isBottom && headings.length > 0) {
+                activeSlug = headings[headings.length - 1].id;
+            } else {
+                for (let i = headings.length - 1; i >= 0; i--) {
+                    if (
+                        winScroll >=
+                        (headings[i] as HTMLElement).offsetTop - 120
+                    ) {
+                        activeSlug = headings[i].id;
+                        break;
+                    }
+                }
+            }
+
+            tocLinks.forEach((link) => {
+                const slug = link.getAttribute("data-slug");
+                if (slug === activeSlug) {
+                    link.parentElement?.classList.add("active");
+                } else {
+                    link.parentElement?.classList.remove("active");
+                }
+            });
+        };
+
+        window.addEventListener("scroll", handleScroll);
+        handleScroll();
+
+        tocLinks.forEach((link) => {
+            link.addEventListener("click", (e) => {
+                e.preventDefault();
+                const slug = link.getAttribute("data-slug");
+                const target = document.getElementById(slug!);
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 100,
+                        behavior: "smooth",
+                    });
+                }
+            });
+        });
+
+        document.getElementById("backToTop")?.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    };
+
+    setupScroll();
+    document.addEventListener("astro:after-swap", setupScroll);
+</script>
+
+<style is:global>
+    /* 容器布局（保持不变） */
+    .article-container {
+        max-width: 720px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 0 24px;
+        background: var(--article-bg);
+        transition: background-color 0.3s;
+        min-height: 50vh;
+    }
+
+    .article-header {
+        padding-top: 120px;
+        padding-bottom: 48px;
+    }
+    .article-title {
+        font-size: clamp(28px, 5vw, 38px);
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        margin-bottom: 20px;
+        color: var(--article-text);
+        font-family: "Noto Serif SC", "Source Han Serif SC", serif;
+    }
+    .article-meta {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: var(--article-muted);
+        font-size: 14px;
+    }
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .tag {
+        display: inline-block;
+        padding: 4px 12px;
+        background: var(--article-border);
+        border-radius: 20px;
+        font-size: 13px;
+        color: var(--article-muted);
+    }
+
+    /* ==========================================================
+       🌟 核心质感提升区：文章正文 (.article-content) 
+       ========================================================== */
+    .article-content {
+        padding-bottom: 80px;
+        font-size: 17px;
+        /* 行高增加，带来充分的“呼吸感” */
+        line-height: 1.7;
+        color: var(--article-text);
+        /* 优雅的字体栈：英文用 Crimson Text/Georgia，中文用思源宋体/Noto Serif */
+        font-family:
+            "Crimson Text", "Georgia", "Noto Serif SC", "Source Han Serif SC",
+            "Songti SC", serif;
+        /* 中英文两端完美对齐 */
+        text-align: justify;
+        text-justify: inter-ideograph;
+        hyphens: auto;
+        word-wrap: break-word;
+        letter-spacing: 0.03em;
+    }
+
+    /* --- 1. 段落与排版 (书籍感) --- */
+    .article-content p {
+        margin: 0;
+        /* 模拟传统书籍：首行缩进 2 字符 */
+        text-indent: 2em;
+    }
+    /* 如果段落内包含图片、代码、视频，智能取消缩进避免错乱 */
+    .article-content p:has(img),
+    .article-content p:has(code),
+    .article-content p:has(video) {
+        text-indent: 0;
+    }
+
+    /* --- 2. 惊艳的链接效果 (A 标签) --- */
+    .article-content a {
+        color: var(--article-text);
+        text-decoration: none;
+        position: relative;
+        font-weight: 500;
+        padding: 0 2px;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        /* 初始：细底边框 */
+        box-shadow: inset 0 -2px 0
+            color-mix(in srgb, var(--accent-color) 40%, transparent);
+    }
+    .article-content a:hover {
+        color: var(--accent-color);
+        /* 悬停：像荧光笔一样从底部升起半透明高亮 */
+        box-shadow: inset 0 -1.5em 0
+            color-mix(in srgb, var(--accent-color) 15%, transparent);
+        border-radius: 2px;
+    }
+
+    /* --- 3. 标题层次与呼吸感 (H2, H3) --- */
+    .article-content h2,
+    .article-content h3,
+    .article-content h4 {
+        font-family: "Noto Serif SC", serif;
+        color: var(--article-text);
+        text-indent: 0;
+        scroll-margin-top: 100px;
+    }
+
+    .article-content h2 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 1.5em 0 1.2em;
+        padding-bottom: 16px;
+        /* 柔和的底部分隔线 */
+        border-bottom: 1px solid
+            color-mix(in srgb, var(--article-border) 60%, transparent);
+        position: relative;
+        letter-spacing: 0.05em;
+    }
+    /* H2 优雅的左下角点缀线，悬停延展 */
+    .article-content h2::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 80px;
+        height: 2px;
+        background: var(--accent-color);
+        border-radius: 2px;
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .article-content h2:hover::after {
+        width: 130px;
+    }
+
+    .article-content h3 {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 1.2em 0 1em;
+        padding-left: 16px;
+        position: relative;
+    }
+    /* H3 侧边的精致细线 */
+    .article-content h3::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 15%;
+        bottom: 15%;
+        width: 4px;
+        background: var(--accent-color);
+        border-radius: 2px;
+        opacity: 0.8;
+    }
+
+    /* --- 4. 杂志级卡片引用 (Blockquote) --- */
+    .article-content blockquote {
+        margin: 3em 0;
+        padding: 1.8em 2em 1.8em 3em;
+        /* 取代突兀的实色背景，用主题边框色混入15%透明度 */
+        background: color-mix(in srgb, var(--article-border) 15%, transparent);
+        border-left: 4px solid var(--accent-color);
+        border-radius: 0 12px 12px 0;
+        /* 引用强制使用楷体，拉满传统书卷气 */
+        font-family: "Georgia", serif;
+        font-size: 1.05em;
+        color: color-mix(in srgb, var(--article-text) 80%, transparent);
+        position: relative;
+    }
+    /* 巨大的经典悬浮双引号 */
+    .article-content blockquote::before {
+        content: "“";
+        position: absolute;
+        top: -10px;
+        left: 15px;
+        font-size: 4em;
+        font-family: Georgia, serif;
+        color: color-mix(in srgb, var(--accent-color) 20%, transparent);
+        line-height: 1;
+        z-index: 0;
+    }
+    .article-content blockquote p {
+        text-indent: 0; /* 引用内不缩进 */
+        margin-bottom: 0.8em;
+        position: relative;
+        z-index: 1;
+    }
+    .article-content blockquote p:last-child {
+        margin-bottom: 0;
+    }
+
+    /* --- 5. 优雅的列表 (UL, OL) --- */
+    .article-content ul,
+    .article-content ol {
+        margin: 1.5em 0 2.5em;
+        padding-left: 2.5em;
+        text-indent: 0;
+    }
+    .article-content li {
+        margin-bottom: 0.8em;
+        line-height: 1.8;
+    }
+    .article-content ul {
+        list-style: none;
+    }
+    .article-content ul li {
+        position: relative;
+    }
+    /* 用精致的四角星 ✦ 替代丑陋的默认黑圆点 */
+    .article-content ul li::before {
+        content: "✦";
+        position: absolute;
+        left: -1.8em;
+        color: var(--accent-color);
+        font-size: 0.8em;
+        top: 0.2em;
+        opacity: 0.7;
+    }
+    .article-content ol {
+        list-style: none;
+        counter-reset: custom-counter;
+    }
+    .article-content ol li {
+        position: relative;
+        counter-increment: custom-counter;
+    }
+    /* 数字改用斜体衬线，高对比度突出 */
+    .article-content ol li::before {
+        content: counter(custom-counter) ".";
+        position: absolute;
+        left: -2.2em;
+        color: var(--accent-color);
+        font-weight: 700;
+        font-family: "Georgia", serif;
+        font-style: italic;
+    }
+
+    /* --- 6. 分隔线 (HR) 的“哇”时刻 --- */
+    .article-content hr {
+        border: none;
+        height: 1px;
+        /* 两端完全淡出过渡 */
+        background: linear-gradient(
+            90deg,
+            transparent,
+            color-mix(in srgb, var(--article-text) 20%, transparent),
+            transparent
+        );
+        margin: 4em auto;
+        position: relative;
+        width: 70%;
+        overflow: visible;
+    }
+    /* 正中间插入西文排版符号 §（节标） */
+    .article-content hr::after {
+        content: "§";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--article-bg); /* 与背景融为一体以遮断线条 */
+        padding: 0 1em;
+        color: color-mix(in srgb, var(--article-text) 40%, transparent);
+        font-family: Georgia, serif;
+        font-size: 1.2em;
+        font-style: italic;
+    }
+
+    /* --- 7. 数据表格美化 (Table) --- */
+    .article-content table {
+        width: 100%;
+        border-collapse: separate; /* 用 separate 才能圆角 */
+        border-spacing: 0;
+        margin: 3em 0;
+        font-size: 0.95em;
+        text-indent: 0;
+        border: 1px solid
+            color-mix(in srgb, var(--article-border) 80%, transparent);
+        border-radius: 12px; /* 舒适的圆角表格 */
+        overflow: hidden;
+    }
+    .article-content th,
+    .article-content td {
+        padding: 14px 20px;
+        border-bottom: 1px solid
+            color-mix(in srgb, var(--article-border) 60%, transparent);
+        border-right: 1px solid
+            color-mix(in srgb, var(--article-border) 60%, transparent);
+        text-align: left;
+    }
+    .article-content th:last-child,
+    .article-content td:last-child {
+        border-right: none;
+    }
+    .article-content tr:last-child td {
+        border-bottom: none;
+    }
+
+    .article-content th {
+        background: color-mix(in srgb, var(--article-border) 30%, transparent);
+        font-weight: 600;
+    }
+    /* 斑马纹 */
+    .article-content tbody tr:nth-child(even) {
+        background: color-mix(in srgb, var(--article-border) 10%, transparent);
+    }
+    .article-content tbody tr:hover {
+        background: color-mix(in srgb, var(--accent-color) 5%, transparent);
+    }
+
+    /* --- 8. 图片展示与注脚 (Image & Figcaption) --- */
+    .article-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); /* 柔和的高级感投影 */
+        display: block;
+        margin: 3em auto 1.5em; /* 下方留位给说明文字 */
+        transition:
+            transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+            box-shadow 0.4s ease;
+    }
+    .article-content img:hover {
+        transform: translateY(-4px); /* 悬停微动效 */
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    }
+    .article-content figcaption,
+    .article-content img + em {
+        display: block;
+        text-align: center;
+        color: color-mix(in srgb, var(--article-text) 60%, transparent);
+        font-size: 0.9em;
+        margin-bottom: 3em;
+        font-style: italic;
+    }
+
+    /* --- 9. 行内代码与文字强调 --- */
+    .article-content p code,
+    .article-content li code,
+    .article-content table code {
+        background: color-mix(in srgb, var(--article-border) 40%, transparent);
+        color: var(--accent-color);
+        padding: 0.2em 0.5em;
+        border-radius: 6px;
+        font-size: 0.85em;
+        font-family: "Fira Code", "JetBrains Mono", Consolas, monospace;
+        word-break: break-word;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+    }
+    .article-content strong {
+        font-weight: 700;
+        color: var(--article-text);
+        position: relative;
+    }
+    .article-content em {
+        font-family:
+            "KaiTi", "STKaiti", "Georgia", serif; /* 优雅的中文楷体倾斜 */
+        font-style: italic;
+    }
+
+    /* --- 10. Expressive Code 代码块外部兼容 --- */
+    .article-content :global(.expressive-code) {
+        margin: 3em 0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        border-radius: 8px;
+        text-indent: 0;
+    }
+
+    /* 其余侧边栏 / 返回顶部保持不变... */
+    .toc-sidebar {
+        position: fixed;
+        left: calc(50% + 400px);
+        top: 150px;
+        width: 240px;
+        height: auto;
+        max-height: 70vh;
+        overflow-y: auto;
+        display: none;
+        z-index: 90;
+    }
+    .toc-sidebar::-webkit-scrollbar {
+        width: 0;
+        background: transparent;
+    }
+    @media (min-width: 1200px) {
+        .toc-sidebar {
+            display: block;
+        }
+    }
+
+    .toc-container {
+        padding: 10px 0;
+        background: transparent;
+    }
+    .toc-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--article-text);
+        margin-bottom: 20px;
+        padding-left: 15px;
+    }
+    .toc-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        position: relative;
+    }
+    .toc-list::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--article-border);
+        border-radius: 1px;
+    }
+    .toc-item {
+        margin: 8px 0;
+        font-size: 14px;
+        line-height: 1.6;
+        padding-left: 20px;
+        position: relative;
+    }
+    .toc-item.depth-3 {
+        padding-left: 36px;
+    }
+    .toc-item a {
+        color: var(--article-muted);
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: block;
+        padding: 2px 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .toc-item.active a {
+        color: var(--accent-color);
+        font-weight: 600;
+        transform: translateX(4px);
+    }
+    .toc-item.active::before {
+        content: "";
+        position: absolute;
+        left: -1px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 16px;
+        background: var(--accent-color);
+        border-radius: 2px;
+        z-index: 1;
+    }
+    .toc-item a:hover {
+        color: var(--accent-color);
+    }
+
+    .back-to-top {
+        position: fixed;
+        bottom: 32px;
+        right: 32px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--article-text);
+        color: var(--article-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        border: none;
+        transition: all 0.3s;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        z-index: 100;
+    }
+    .back-to-top.visible {
+        opacity: 1;
+        visibility: visible;
+    }
+</style>

@@ -1,0 +1,208 @@
+---
+import Search from "./Search.astro";
+---
+
+<header id="main-header">
+  <div class="nav-container">
+    <a href="/" class="logo">走码观花</a>
+    <nav class="nav-links">
+      <Search />
+      <a href="/">文章</a>
+      <a href="/about">关于</a>
+      <button id="theme-toggle" aria-label="Toggle Theme">
+        <svg
+          class="sun"
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          ><circle cx="12" cy="12" r="5"></circle><line
+            x1="12"
+            y1="1"
+            x2="12"
+            y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line
+            x1="4.22"
+            y1="4.22"
+            x2="5.64"
+            y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"
+          ></line><line x1="1" y1="12" x2="3" y2="12"></line><line
+            x1="21"
+            y1="12"
+            x2="23"
+            y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"
+          ></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg
+        >
+        <svg
+          class="moon"
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          ><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+          ></path></svg
+        >
+      </button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  function init() {
+    // 1. Header 滚动隐藏/显示
+    let lastScrollTop = 0;
+    const header = document.getElementById("main-header");
+
+    const handleScroll = () => {
+      const scrollTop =
+        window.pageYOffset || document.documentElement.scrollTop;
+      if (scrollTop > lastScrollTop && scrollTop > 100) {
+        header?.classList.add("header-hidden");
+      } else {
+        header?.classList.remove("header-hidden");
+      }
+      lastScrollTop = scrollTop;
+    };
+
+    window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll);
+
+    // 2. 主题切换
+    const themeToggle = document.getElementById("theme-toggle");
+
+    const getTheme = () =>
+      localStorage.getItem("theme") ||
+      (window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light");
+
+    const setTheme = (theme) => {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("theme", theme);
+    };
+
+    themeToggle?.addEventListener("click", () => {
+      const newTheme = getTheme() === "dark" ? "light" : "dark";
+      setTheme(newTheme);
+    });
+
+    // 初始化状态
+    setTheme(getTheme());
+  }
+
+  // 初始化
+  init();
+  // 适配 Astro ViewTransitions
+  document.addEventListener("astro:after-swap", init);
+</script>
+
+<style>
+  header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    z-index: 1000;
+    transition:
+      transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1),
+      background-color 0.3s,
+      border-color 0.3s;
+  }
+
+  .header-hidden {
+    transform: translateY(-100%);
+  }
+
+  .nav-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo {
+    font-weight: 800;
+    font-size: 1.25rem;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover {
+    color: var(--accent-color);
+  }
+
+  #theme-toggle {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      color 0.3s,
+      background-color 0.3s;
+  }
+
+  #theme-toggle:hover {
+    background-color: var(--border-color);
+    color: var(--accent-color);
+  }
+
+  /* 根据主题显示/隐藏图标 */
+  [data-theme="dark"] .sun {
+    display: block;
+  }
+  [data-theme="dark"] .moon {
+    display: none;
+  }
+  [data-theme="light"] .sun {
+    display: none;
+  }
+  [data-theme="light"] .moon {
+    display: block;
+  }
+  /* 如果没有设置（初始加载），默认根据 prefers-color-scheme 显示 */
+  .sun,
+  .moon {
+    display: none;
+  }
+  :global([data-theme="dark"]) .sun {
+    display: block;
+  }
+  :global([data-theme="light"]) .moon {
+    display: block;
+  }
+</style>

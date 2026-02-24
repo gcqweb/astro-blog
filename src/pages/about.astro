@@ -1,0 +1,384 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="关于我 | ECHO.">
+    <main class="page-container">
+        <div class="ab-layout-container">
+            <!-- 主体内容区：极简排版 -->
+            <main class="ab-main-content">
+                <header class="ab-header">
+                    <!-- 可选：极简风格的小头像，若不需要可直接删除此 div -->
+                    <div class="ab-avatar-mini">
+                        <img
+                            src="https://api.dicebear.com/7.x/notionists/svg?seed=Felix"
+                            alt="Avatar"
+                        />
+                    </div>
+                    <h1 class="ab-page-title">关于这里</h1>
+                </header>
+
+                <article class="ab-article">
+                    <p>
+                        孵化于2022年6月1号，这是一个只属于我自己的、100%
+                        掌控的博客。在这里，我记录生活，分享思考，留住那一瞬间的真实。
+                    </p>
+                    <p>
+                        个人博客网站，用于文档与知识库工具，个人开发测试，2022年6月1号正式对外提供服务。
+                    </p>
+                    <p>
+                        诞生伊始，只是提供一个好用的工具用来「搬运」技术文档，让这些知识不只是留在每个人的大脑或电脑里，还可以被方便地记录、分享和交流，让知识能得以记录、沉淀和交流，让人们可以在「xxx」中平等快乐地创作和交流知识。我们将自己的学习、记录、思考和创作，有机的整合在一起，形成有生命力的独特景观，让再小的个体也可以拥有自己的数字花园。
+                    </p>
+                </article>
+            </main>
+
+            <!-- 分割线 -->
+            <hr class="ab-divider" />
+
+            <!-- 页脚区：诗词与版权 -->
+            <footer class="ab-footer">
+                <div id="ab_poetry_loading" class="ab-poetry-loading">
+                    寻觅佳句中...
+                </div>
+                <div
+                    id="ab_poetry_container"
+                    class="ab-poetry-wrapper"
+                    style="display: none;"
+                >
+                </div>
+
+                <div class="ab-copyright">
+                    <span>&copy; 2022-2026 版权所有</span>
+                    <span class="ab-dot">·</span>
+                    <a
+                        href="https://beian.miit.gov.cn/"
+                        target="_blank"
+                        rel="noopener noreferrer">皖ICP备2022008051号-1</a
+                    >
+                </div>
+            </footer>
+        </div>
+    </main>
+</Layout>
+<!-- 引入今日诗词 SDK -->
+<script
+    is:inline
+    src="https://sdk.jinrishici.com/v2/browser/jinrishici.js"
+    charset="utf-8"></script>
+
+<!-- 客户端逻辑：渲染极简风格诗词 -->
+<script is:inline>
+    document.addEventListener("DOMContentLoaded", () => {
+        jinrishici.load(function (result) {
+            if (!result || !result.data) return;
+
+            const { title, author, dynasty, content, translate } =
+                result.data.origin;
+            const container = document.getElementById("ab_poetry_container");
+            const loading = document.getElementById("ab_poetry_loading");
+
+            // 极简风格的诗词 DOM 结构构建
+            let html = `
+                    <div class="ab-poetry-meta">
+                        <span class="ab-poetry-title">《${title}》</span>
+                        <span class="ab-poetry-author">[${dynasty}] ${author}</span>
+                    </div>
+                    <blockquote class="ab-poetry-content">
+                        ${content.map((line) => `<p>${line}</p>`).join("")}
+                    </blockquote>
+                `;
+
+            if (translate && translate.length > 0) {
+                html += `
+                        <div class="ab-poetry-translate">
+                            <span class="ab-label">译文 / </span>${translate.join("")}
+                        </div>
+                    `;
+            }
+
+            if (content && content.length > 0) {
+                html += `
+                        <a class="ab-poetry-sentence" href="https://www.jinrishici.com/" target="_blank">
+                            <span class="ab-label">名句 / </span>${content[0]}
+                        </a>
+                    `;
+            }
+
+            container.innerHTML = html;
+            loading.style.display = "none";
+            container.style.display = "flex";
+        });
+    });
+</script>
+<style is:global>
+    .page-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 8rem 2rem 4rem;
+    }
+
+    .hero {
+        margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+    }
+
+    .content-text p {
+        margin-bottom: 1.5rem;
+        color: var(--text-main);
+        font-size: 1.1rem;
+    }
+    /* =========================================
+           1. CSS 变量 (极简配色，支持深/浅色模式)
+           ========================================= */
+    :root {
+        /* 浅色模式极简变量 */
+        --ab-c-bg: #f8fafc;
+        --ab-c-grid: #e7e7e7; /* 非常淡的网格线 */
+        --ab-c-text-primary: #111827;
+        --ab-c-text-secondary: #4b5563;
+        --ab-c-text-muted: #9ca3af;
+        --ab-c-divider: #e5e7eb;
+        --ab-c-accent: #111827; /* 极简风的强调色通常就是纯黑/纯白 */
+        --ab-c-accent-hover: #6b7280;
+        --ab-font-sans:
+            "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
+            "Helvetica Neue", Arial, sans-serif;
+        --ab-transition: all 0.3s ease;
+    }
+
+    /* 自动适应系统的黑暗模式 */
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --ab-c-bg: #0a0a0a; /* 极致黑底色 */
+            --ab-c-grid: #1a1a1a; /* 暗黑模式下的低对比度网格 */
+            --ab-c-text-primary: #f3f4f6;
+            --ab-c-text-secondary: #9ca3af;
+            --ab-c-text-muted: #6b7280;
+            --ab-c-divider: #262626;
+            --ab-c-accent: #f3f4f6;
+            --ab-c-accent-hover: #9ca3af;
+        }
+    }
+
+    /* =========================================
+           2. 基础重置与网格背景
+           ========================================= */
+    body {
+        margin: 0;
+        font-family: var(--ab-font-sans);
+        background-color: var(--bg-color);
+        /* 极简网格背景 */
+        background-image:
+            linear-gradient(to bottom, transparent 19px, var(--card-bg) 20px),
+            linear-gradient(to right, transparent 19px, var(--card-bg) 20px);
+        background-size: 20px 20px;
+        background-attachment: fixed;
+        color: var(--ab-c-text-primary);
+        transition: var(--ab-transition);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================
+           3. 核心布局 (约束宽度，突出文字)
+           ========================================= */
+    .ab-layout-container {
+        max-width: 650px; /* 极简风格经典的窄屏阅读宽度 */
+        margin: 0 auto;
+        padding: 5rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+
+    /* =========================================
+           4. 头部与正文排版
+           ========================================= */
+    .ab-header {
+        margin-bottom: 2.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .ab-avatar-mini img {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid var(--ab-c-divider);
+    }
+
+    .ab-page-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: -0.02em;
+    }
+
+    .ab-article {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    .ab-article p {
+        margin: 0;
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: var(--ab-c-text-secondary);
+        text-align: justify;
+        letter-spacing: 0.01em;
+    }
+
+    /* =========================================
+           5. 分割线
+           ========================================= */
+    .ab-divider {
+        width: 100%;
+        height: 1px;
+        border: none;
+        background-color: var(--ab-c-divider);
+        margin: 4rem 0;
+        transition: var(--ab-transition);
+    }
+
+    /* =========================================
+           6. 极简诗词区 & 页脚
+           ========================================= */
+    .ab-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+    }
+
+    .ab-poetry-loading {
+        font-size: 0.9rem;
+        color: var(--ab-c-text-muted);
+        animation: pulse 2s infinite;
+    }
+
+    .ab-poetry-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .ab-poetry-meta {
+        font-size: 0.95rem;
+        color: var(--ab-c-text-secondary);
+    }
+
+    .ab-poetry-title {
+        font-weight: 600;
+        color: var(--ab-c-text-primary);
+    }
+
+    .ab-poetry-content {
+        margin: 0;
+        padding-left: 1rem;
+        border-left: 2px solid var(--ab-c-divider);
+        color: var(--ab-c-text-primary);
+        font-size: 1.1rem;
+        line-height: 1.8;
+    }
+
+    .ab-poetry-content p {
+        margin: 0;
+    }
+
+    .ab-poetry-translate {
+        font-size: 0.9rem;
+        color: var(--ab-c-text-muted);
+        line-height: 1.6;
+    }
+
+    .ab-poetry-sentence {
+        font-size: 0.9rem;
+        color: var(--ab-c-text-secondary);
+        text-decoration: none;
+        transition: var(--ab-transition);
+        display: inline-block;
+    }
+
+    .ab-poetry-sentence:hover {
+        color: var(--ab-c-text-primary);
+    }
+
+    .ab-label {
+        font-weight: 600;
+        color: var(--ab-c-text-secondary);
+    }
+
+    /* 版权信息 */
+    .ab-copyright {
+        font-size: 0.85rem;
+        color: var(--ab-c-text-muted);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .ab-copyright a {
+        color: var(--ab-c-text-muted);
+        text-decoration: none;
+        transition: var(--ab-transition);
+    }
+
+    .ab-copyright a:hover {
+        color: var(--ab-c-accent-hover);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .ab-dot {
+        color: var(--ab-c-divider);
+    }
+
+    /* =========================================
+           7. 响应式与动画
+           ========================================= */
+    @media (max-width: 640px) {
+        .ab-layout-container {
+            padding: 3rem 1.25rem;
+        }
+        .ab-article p {
+            font-size: 1rem;
+        }
+        .ab-divider {
+            margin: 3rem 0;
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%,
+        100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.5;
+        }
+    }
+    .footer {
+        display: none;
+    }
+</style>

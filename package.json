@@ -1,0 +1,17 @@
+{
+  "name": "",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev --host",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/vue": "^5.1.4",
+    "astro": "^5.17.1",
+    "astro-expressive-code": "^0.41.7",
+    "vue": "^3.5.28"
+  }
+}

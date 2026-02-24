@@ -1,0 +1,48 @@
+:root {
+    /* 默认主题 (Light) */
+    --bg-color: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --text-main: #0F172A;
+    --text-muted: #64748B;
+    --accent-color: #6366F1;
+    --accent-gradient: linear-gradient(135deg, #6366F1 0%, #A855F7 100%);
+    --tag-bg: #EEF2FF;
+    --tag-text: #4F46E5;
+    --border-color: rgba(0, 0, 0, 0.05);
+    --border-radius: 20px;
+    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+
+    /* 文章页配色 (Noto Serif SC) */
+    /* --article-bg: #FAF8F5; */
+    --article-text: #2D2A26;
+    --article-muted: #6B6660;
+    --article-border: #E5E0D8;
+    --article-quote-bg: #FDFCFA;
+    --article-code-bg: #F0EDE8;
+
+    --nav-bg: rgba(255, 255, 255, 0.7);
+}
+
+[data-theme='dark'] {
+    --bg-color: #0F172A;
+    --card-bg: #1E293B;
+    --text-main: #F1F5F9;
+    --text-muted: #94A3B8;
+    --accent-color: #818CF8;
+    --accent-gradient: linear-gradient(135deg, #818CF8 0%, #C084FC 100%);
+    --tag-bg: #312E81;
+    --tag-text: #E0E7FF;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+
+    /* --article-bg: #1A1A1A; */
+    --article-text: #E5E5E5;
+    --article-muted: #A0A0A0;
+    --article-border: #333333;
+    --article-quote-bg: #262626;
+    --article-code-bg: #2D2D2D;
+
+    --nav-bg: rgba(15, 23, 42, 0.7);
+}
