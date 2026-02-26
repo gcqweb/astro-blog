@@ -13,20 +13,22 @@ const pages = Array.from(
 );
 
 // 极客感：补齐前导零 (01, 02, 03)
-const formatPage = (p) => p.toString().padStart(2, "0");
+const formatPage = (p: number) => p.toString().padStart(2, "0");
 
 // 2. 智能 URL 生成器：自动兼容 Query 参数 (?page=2) 与路径参数 (/blog/2)
-const getPageUrl = (p) => {
+const getPageUrl = (p: number) => {
   const refUrl = prevUrl || nextUrl || Astro.url.href;
   const urlObj = new URL(refUrl, Astro.url.origin);
 
   if (refUrl && refUrl.includes("?")) {
-    urlObj.searchParams.set("page", p);
+    urlObj.searchParams.set("page", p.toString());
     return urlObj.pathname + urlObj.search;
   } else {
-    // 处理普通路由
+    // 处理普通路由，移除末尾的页码部分
     const base = urlObj.pathname.replace(/\/\d+\/?$/, "");
-    return p === 1 ? base || "/" : `${base}/${p}`;
+    // 确保 base 不以 / 结尾，避免拼出 // 变成协议相对路径 (如 //3)
+    const normalizedBase = base.endsWith("/") ? base.slice(0, -1) : base;
+    return p === 1 ? normalizedBase || "/" : `${normalizedBase}/${p}`;
   }
 };
 ---
@@ -149,8 +151,8 @@ const getPageUrl = (p) => {
   }
 
   .nav-arrow:not(.disabled):hover {
-    color: var(--text-main);
-    background: var(--card-bg);
+    color: var(--text-primary);
+    background: var(--bg-card);
     box-shadow: var(--shadow-sm);
     transform: translateY(-2px);
   }
@@ -181,7 +183,7 @@ const getPageUrl = (p) => {
     left: 0;
     width: 0;
     border-radius: 9999px; /* 大圆角 */
-    background: var(--card-bg);
+    background: var(--bg-card);
     box-shadow: var(--shadow-sm);
     z-index: 0;
     /* 弹性微交互：稍微 Overshoot 的果冻效果 */
@@ -198,8 +200,8 @@ const getPageUrl = (p) => {
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: var(--accent-color);
-    box-shadow: 0 0 6px var(--accent-color); /* 微光柔和阴影 */
+    background: var(--accent-main);
+    box-shadow: 0 0 6px var(--accent-main); /* 微光柔和阴影 */
     opacity: 1;
   }
 
@@ -218,7 +220,7 @@ const getPageUrl = (p) => {
   }
 
   .page-num:hover {
-    color: var(--text-main);
+    color: var(--text-primary);
     transform: translateY(-2px); /* 悬停轻微上浮 */
   }
 
@@ -228,15 +230,34 @@ const getPageUrl = (p) => {
   }
 
   .page-num.active {
-    color: var(--accent-color);
+    color: var(--accent-main);
   }
 
   /* 数字之间的分隔点 */
   .dot {
-    color: var(--border-color);
+    color: var(--border-light);
     font-weight: bold;
     z-index: 1;
     pointer-events: none;
+  }
+
+  /* 移动端适配：缩小间距，避免分页器宽度过大撑坏布局 */
+  @media (max-width: 640px) {
+    .modern-pagination {
+      gap: 0.5rem;
+      margin-top: 2.5rem;
+    }
+    .nav-arrow {
+      width: 32px;
+      height: 32px;
+    }
+    .pages-wrapper {
+      gap: 0.2rem;
+    }
+    .page-num {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.9rem;
+    }
   }
 </style>
 

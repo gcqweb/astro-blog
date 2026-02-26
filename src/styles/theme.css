@@ -1,48 +1,206 @@
+/* src/styles/global.css 或相应的全局样式文件 */
+
 :root {
-    /* 默认主题 (Light) */
-    --bg-color: #F8FAFC;
-    --card-bg: #FFFFFF;
-    --text-main: #0F172A;
+    /* =========================================
+       1. 核心色彩系统 (Color System) - Light Mode
+       基于高级蓝灰 (Slate) 与 靛蓝 (Indigo)
+    ========================================= */
+    --bg-body: #F8FAFC;
+    /* 极浅的蓝灰背景，比纯白更护眼 */
+    --bg-card: #FFFFFF;
+    /* 卡片纯白，拉开层级 */
+    --bg-elevated: #F1F5F9;
+    /* 悬浮层或次要背景 */
+
+    --text-primary: #0F172A;
+    /* 极深蓝灰，用于主要标题（避免纯黑的死板） */
+    --text-regular: #334155;
+    /* 正文颜色，清晰且柔和 */
     --text-muted: #64748B;
-    --accent-color: #6366F1;
+    /* 辅助说明、日期、次要信息 */
+    --text-placeholder: #94A3B8;
+
+    /* 品牌强调色 (Accent Colors) */
+    --accent-main: #6366F1;
+    /* 活力靛蓝 */
+    --accent-hover: #4F46E5;
+    --accent-light: #EEF2FF;
+    /* 标签、高亮背景 */
     --accent-gradient: linear-gradient(135deg, #6366F1 0%, #A855F7 100%);
-    --tag-bg: #EEF2FF;
-    --tag-text: #4F46E5;
-    --border-color: rgba(0, 0, 0, 0.05);
-    --border-radius: 20px;
-    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-    --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+    --accent-gradient-hover: linear-gradient(135deg, #4F46E5 0%, #9333EA 100%);
 
-    /* 文章页配色 (Noto Serif SC) */
-    /* --article-bg: #FAF8F5; */
-    --article-text: #2D2A26;
-    --article-muted: #6B6660;
-    --article-border: #E5E0D8;
-    --article-quote-bg: #FDFCFA;
-    --article-code-bg: #F0EDE8;
+    /* 边框与分割线 */
+    --border-light: rgba(15, 23, 42, 0.06);
+    --border-strong: rgba(15, 23, 42, 0.12);
 
-    --nav-bg: rgba(255, 255, 255, 0.7);
+    /* =========================================
+       2. 文章阅读页 (Article Typography)
+       与主站统一色彩倾向，针对长阅读优化对比度
+    ========================================= */
+    /* 字体族定义 */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
+    --font-mono: 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+
+    --article-text: #1E293B;
+    /* 阅读页正文：比标题稍浅，减少视觉疲劳 */
+    --article-heading: #0F172A;
+    /* 文章H1-H6标题 */
+    --article-muted: #64748B;
+    /* 文章内的次要信息 */
+    --article-link: #6366F1;
+    /* 文章超链接 */
+    --article-link-hover: #A855F7;
+
+    --article-border: #E2E8F0;
+    /* 分割线 */
+    --article-quote-bg: #F8FAFC;
+    /* 引用块背景 */
+    --article-quote-border: #6366F1;
+    /* 引用块左侧边线 */
+
+    --article-code-bg: #F1F5F9;
+    /* 行内代码背景 */
+    --article-code-text: #0F172A;
+    /* 行内代码文字 */
+
+    /* =========================================
+       3. 导航与玻璃拟物化 (Glassmorphism)
+       年轻人偏爱的毛玻璃质感
+    ========================================= */
+    --nav-bg: rgba(255, 255, 255, 0.75);
+    --nav-blur: blur(12px);
+    --nav-border: rgba(255, 255, 255, 0.3);
+
+    /* =========================================
+       4. 几何与空间 (Geometry & Spacing)
+    ========================================= */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    /* 卡片默认圆角，类似 iOS 风格 */
+    --radius-full: 9999px;
+    /* 胶囊按钮、头像 */
+
+    --content-max-width: 768px;
+    /* 阅读区最佳视宽 */
+    --page-max-width: 1200px;
+    /* 整体页面最大宽度 */
+
+    /* =========================================
+       5. 阴影系统 (Shadows)
+       采用多层阴影叠加，打造现代 UI 的“空气感”
+    ========================================= */
+    --shadow-sm:
+        0 2px 4px -1px rgba(15, 23, 42, 0.03),
+        0 1px 2px -1px rgba(15, 23, 42, 0.02);
+    --shadow-md:
+        0 4px 6px -1px rgba(15, 23, 42, 0.05),
+        0 2px 4px -2px rgba(15, 23, 42, 0.03);
+    --shadow-lg:
+        0 10px 15px -3px rgba(15, 23, 42, 0.05),
+        0 4px 6px -4px rgba(15, 23, 42, 0.03);
+    --shadow-hover:
+        0 20px 25px -5px rgba(15, 23, 42, 0.08),
+        0 8px 10px -6px rgba(15, 23, 42, 0.04);
+
+    /* =========================================
+       6. 动画过渡 (Transitions)
+    ========================================= */
+    --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-base: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* 弹簧动画，适合按钮反馈 */
+    --bg-body: #F8FAFC;
+    --accent-main: #002FA7;
+    /* 克莱因蓝 */
+    --accent-hover: #00227B;
+    /* 加深后的悬浮态 */
+    --accent-light: #EEF2FF;
+    /* 标签、高亮背景 (极浅蓝) */
+    --accent-gradient: linear-gradient(135deg, #002FA7 0%, #3B82F6 100%);
+    /* 克莱因蓝过渡到明亮蓝 */
+    --accent-gradient-hover: linear-gradient(135deg, #00227B 0%, #2563EB 100%);
+
+    --article-link: #002FA7;
+    /* 文章超链接 */
+    --article-link-hover: #3B82F6;
+
+    --article-border: #E2E8F0;
+    /* 分割线 */
+    --article-quote-bg: #F8FAFC;
+    /* 引用块背景 */
+    --article-quote-border: #002FA7;
+
 }
 
-[data-theme='dark'] {
-    --bg-color: #0F172A;
-    --card-bg: #1E293B;
-    --text-main: #F1F5F9;
-    --text-muted: #94A3B8;
-    --accent-color: #818CF8;
-    --accent-gradient: linear-gradient(135deg, #818CF8 0%, #C084FC 100%);
-    --tag-bg: #312E81;
-    --tag-text: #E0E7FF;
-    --border-color: rgba(255, 255, 255, 0.1);
-    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
-    --shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+/* =========================================
+   7. 暗黑模式 (Dark Mode) - 强烈建议加上
+   极客/年轻化产品标配
+========================================= */
+[data-theme="dark"] {
+    --bg-body: #09090B;
+    /* 深邃黑底 */
+    --bg-card: #18181B;
+    /* 微微提亮的深灰卡片 */
+    --bg-elevated: #27272A;
 
-    /* --article-bg: #1A1A1A; */
-    --article-text: #E5E5E5;
-    --article-muted: #A0A0A0;
-    --article-border: #333333;
-    --article-quote-bg: #262626;
-    --article-code-bg: #2D2D2D;
+    --text-primary: #FAFAFA;
+    --text-regular: #D4D4D8;
+    --text-muted: #A1A1AA;
+    --text-placeholder: #52525B;
 
-    --nav-bg: rgba(15, 23, 42, 0.7);
+    --accent-main: #818CF8;
+    /* 暗黑模式下主色需略微调亮以保证对比度 */
+    --accent-hover: #A5B4FC;
+    --accent-light: rgba(99, 102, 241, 0.15);
+    /* 暗色下的标签背景变透明 */
+
+    --border-light: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+
+    --article-text: #D4D4D8;
+    --article-heading: #FAFAFA;
+    --article-muted: #A1A1AA;
+    --article-border: #27272A;
+    --article-quote-bg: #18181B;
+    --article-code-bg: #27272A;
+    --article-code-text: #E4E4E7;
+
+    --nav-bg: rgba(9, 9, 11, 0.75);
+    --nav-border: rgba(255, 255, 255, 0.08);
+
+    /* 暗黑模式下阴影应减弱，改为边框发光或者更深的阴影 */
+    --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+    --shadow-hover: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    --accent-main: #60A5FA;
+    /* 暗黑模式下主色大幅调亮以保证对比度 */
+    --accent-hover: #93C5FD;
+    --accent-light: rgba(0, 47, 167, 0.25);
+
+}
+
+/* =========================================
+   8. 全局基础优化
+========================================= */
+::selection {
+    background-color: var(--accent-light);
+    color: var(--accent-main);
+}
+
+html.dark ::selection {
+    background-color: rgba(129, 140, 248, 0.3);
+    color: #E0E7FF;
+}
+
+body {
+    background-color: var(--bg-body);
+    color: var(--text-regular);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color var(--transition-base), color var(--transition-base);
 }

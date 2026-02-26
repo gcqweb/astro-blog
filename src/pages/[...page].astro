@@ -1,114 +1,140 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '../layouts/Layout.astro';
-import PostCard from '../components/PostCard.astro';
-import Pagination from '../components/Pagination.astro';
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import PostCard from "../components/PostCard.astro";
+import Pagination from "../components/Pagination.astro";
 
 export async function getStaticPaths({ paginate }) {
-  const allPosts = await getCollection('blog');
-  const sortedPosts = allPosts.sort((a, b) => 
-    new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime()
-  );
-  
-  return paginate(sortedPosts, { pageSize: 10 });
+    const allPosts = await getCollection("blog");
+    const sortedPosts = allPosts.sort(
+        (a, b) =>
+            new Date(b.data.pubDate).getTime() -
+            new Date(a.data.pubDate).getTime(),
+    );
+
+    return paginate(sortedPosts, { pageSize: 10 });
 }
 
 const { page } = Astro.props;
 ---
 
-<Layout title="首页 | My Digital Garden">
-  <main class="page-container">
-    <section class="hero">
-        <h1>在这个AI时代，<br>我决定<span class="highlight">多记录些真实生活</span>。</h1>
-        <p>不再卷硬核技术教程，这里是我的数字自留地。写点生活碎片，聊聊自我表达，偶尔存几段记不住的终端命令和备忘录。</p>
-    </section>
+<Layout title="首页 | 走码观花">
+    <main class="page-container">
+        <section class="hero">
+            <h1>
+                在这个AI时代，<br />我决定<span class="highlight"
+                    >多记录些真实生活</span
+                >。
+            </h1>
+            <p>
+                不再卷硬核技术教程，这里是我的数字自留地。写点生活碎片，聊聊自我表达，偶尔存几段记不住的终端命令和备忘录。
+            </p>
+        </section>
 
-    <div class="article-list">
-      {page.data.length > 0 ? (
-        page.data.map((post) => (
-          <PostCard post={post} />
-        ))
-      ) : (
-        <p class="no-posts">目前还没有文章，正在码字中...</p>
-      )}
-      
-      {page.currentPage === page.lastPage && page.data.length > 0 && (
-        <p class="end-reached">—— 到底啦，再怎么划也没有了 ——</p>
-      )}
-    </div>
+        <div class="article-list">
+            {
+                page.data.length > 0 ? (
+                    page.data.map((post) => <PostCard post={post} />)
+                ) : (
+                    <p class="no-posts">目前还没有文章，正在码字中...</p>
+                )
+            }
 
-    {page.lastPage > 1 && (
-      <Pagination 
-        prevUrl={page.url.prev} 
-        nextUrl={page.url.next} 
-        currentPage={page.currentPage} 
-        lastPage={page.lastPage}
-      />
-    )}
-  </main>
+            {
+                page.currentPage === page.lastPage && page.data.length > 0 && (
+                    <p class="end-reached">—— 到底啦，再怎么划也没有了 ——</p>
+                )
+            }
+        </div>
+
+        {
+            page.lastPage > 1 && (
+                <Pagination
+                    prevUrl={page.url.prev}
+                    nextUrl={page.url.next}
+                    currentPage={page.currentPage}
+                    lastPage={page.lastPage}
+                />
+            )
+        }
+    </main>
 </Layout>
 
 <style>
-.page-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 8rem 2rem 4rem;
-}
+    .page-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 8rem 2rem 4rem;
+    }
 
-.hero {
-    margin-bottom: 4rem;
-    text-align: left;
-}
+    .hero {
+        margin-bottom: 4rem;
+        text-align: left;
+    }
 
-.hero h1 {
-    font-size: 2.5rem;
-    font-weight: 800;
-    margin-bottom: 1rem;
-    letter-spacing: -0.02em;
-    color: var(--text-main);
-}
+    .hero h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+    }
 
-.hero p {
-    font-size: 1.125rem;
-    color: var(--text-muted);
-    max-width: 600px;
-}
+    .hero p {
+        font-size: 1.125rem;
+        color: var(--text-muted);
+        max-width: 600px;
+    }
 
-.hero .highlight {
-    position: relative;
-    display: inline-block;
-}
+    .hero .highlight {
+        position: relative;
+        display: inline-block;
+    }
 
-.hero .highlight::after {
-    content: '';
-    position: absolute;
-    bottom: 4px;
-    left: 0;
-    width: 100%;
-    height: 8px;
-    background: var(--tag-bg);
-    opacity: 0.5;
-    z-index: -1;
-    border-radius: 4px;
-}
+    .hero .highlight::after {
+        content: "";
+        position: absolute;
+        bottom: 4px;
+        left: 0;
+        width: 100%;
+        height: 8px;
+        background: var(--accent-light);
+        opacity: 0.5;
+        z-index: -1;
+        border-radius: 4px;
+    }
 
-.article-list {
-    display: flex;
-    flex-direction: column;
-}
+    .article-list {
+        display: flex;
+        flex-direction: column;
+    }
 
-.end-reached {
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    margin: 2rem 0;
-    opacity: 0.6;
-    letter-spacing: 1px;
-}
+    .end-reached {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin: 2rem 0;
+        opacity: 0.6;
+        letter-spacing: 1px;
+    }
 
-.no-posts {
-    text-align: center;
-    padding: 4rem 0;
-    color: var(--text-muted);
-}
+    .no-posts {
+        text-align: center;
+        padding: 4rem 0;
+        color: var(--text-muted);
+    }
+
+    /* 移动端样式适配，避免主容器被内边距挤压以及文字过大超出容器 */
+    @media (max-width: 640px) {
+        .page-container {
+            padding: 6rem 1rem 3rem;
+            width: 100%;
+        }
+        .hero h1 {
+            font-size: 2rem;
+        }
+        .hero p {
+            font-size: 1rem;
+        }
+    }
 </style>

@@ -11,9 +11,13 @@ import Layout from "../layouts/Layout.astro";
                     <!-- 可选：极简风格的小头像，若不需要可直接删除此 div -->
                     <div class="ab-avatar-mini">
                         <img
+                            src="https://q1.qlogo.cn/g?b=qq&nk=1339718850&s=640"
+                            alt="QQ头像"
+                        />
+                        <!-- <img
                             src="https://api.dicebear.com/7.x/notionists/svg?seed=Felix"
                             alt="Avatar"
-                        />
+                        /> -->
                     </div>
                     <h1 class="ab-page-title">关于这里</h1>
                 </header>
@@ -128,7 +132,7 @@ import Layout from "../layouts/Layout.astro";
 
     .content-text p {
         margin-bottom: 1.5rem;
-        color: var(--text-main);
+        color: var(--text-primary);
         font-size: 1.1rem;
     }
     /* =========================================
@@ -170,11 +174,11 @@ import Layout from "../layouts/Layout.astro";
     body {
         margin: 0;
         font-family: var(--ab-font-sans);
-        background-color: var(--bg-color);
+        background-color: var(--bg-body);
         /* 极简网格背景 */
         background-image:
-            linear-gradient(to bottom, transparent 19px, var(--card-bg) 20px),
-            linear-gradient(to right, transparent 19px, var(--card-bg) 20px);
+            linear-gradient(to bottom, transparent 19px, var(--bg-card) 20px),
+            linear-gradient(to right, transparent 19px, var(--bg-card) 20px);
         background-size: 20px 20px;
         background-attachment: fixed;
         color: var(--ab-c-text-primary);
@@ -347,8 +351,12 @@ import Layout from "../layouts/Layout.astro";
            7. 响应式与动画
            ========================================= */
     @media (max-width: 640px) {
+        .page-container {
+            padding: 0;
+            padding-top: 4rem;
+        }
         .ab-layout-container {
-            padding: 3rem 1.25rem;
+            padding: 3rem 1.25rem 2rem;
         }
         .ab-article p {
             font-size: 1rem;

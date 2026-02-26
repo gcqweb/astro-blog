@@ -16,7 +16,7 @@ const { Content, headings } = await entry.render();
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
-<Layout title={`${entry.data.title} | ECHO.`}>
+<Layout title={`${entry.data.title} | 走码观花`}>
     <main class="article-container">
         <article>
             <!-- 文章头部 -->
@@ -174,7 +174,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         width: 100%;
         margin: 0 auto;
         padding: 0 24px;
-        background: var(--article-bg);
+        background: var(--bg-body);
         transition: background-color 0.3s;
         min-height: 50vh;
     }
@@ -257,13 +257,13 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         /* 初始：细底边框 */
         box-shadow: inset 0 -2px 0
-            color-mix(in srgb, var(--accent-color) 40%, transparent);
+            color-mix(in srgb, var(--accent-main) 40%, transparent);
     }
     .article-content a:hover {
-        color: var(--accent-color);
+        color: var(--accent-main);
         /* 悬停：像荧光笔一样从底部升起半透明高亮 */
         box-shadow: inset 0 -1.5em 0
-            color-mix(in srgb, var(--accent-color) 15%, transparent);
+            color-mix(in srgb, var(--accent-main) 15%, transparent);
         border-radius: 2px;
     }
 
@@ -296,7 +296,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         left: 0;
         width: 80px;
         height: 2px;
-        background: var(--accent-color);
+        background: var(--accent-main);
         border-radius: 2px;
         transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -319,7 +319,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         top: 15%;
         bottom: 15%;
         width: 4px;
-        background: var(--accent-color);
+        background: var(--accent-main);
         border-radius: 2px;
         opacity: 0.8;
     }
@@ -330,7 +330,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         padding: 1.8em 2em 1.8em 3em;
         /* 取代突兀的实色背景，用主题边框色混入15%透明度 */
         background: color-mix(in srgb, var(--article-border) 15%, transparent);
-        border-left: 4px solid var(--accent-color);
+        border-left: 4px solid var(--accent-main);
         border-radius: 0 12px 12px 0;
         /* 引用强制使用楷体，拉满传统书卷气 */
         font-family: "Georgia", serif;
@@ -346,7 +346,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         left: 15px;
         font-size: 4em;
         font-family: Georgia, serif;
-        color: color-mix(in srgb, var(--accent-color) 20%, transparent);
+        color: color-mix(in srgb, var(--accent-main) 20%, transparent);
         line-height: 1;
         z-index: 0;
     }
@@ -382,7 +382,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         content: "✦";
         position: absolute;
         left: -1.8em;
-        color: var(--accent-color);
+        color: var(--accent-main);
         font-size: 0.8em;
         top: 0.2em;
         opacity: 0.7;
@@ -400,7 +400,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         content: counter(custom-counter) ".";
         position: absolute;
         left: -2.2em;
-        color: var(--accent-color);
+        color: var(--accent-main);
         font-weight: 700;
         font-family: "Georgia", serif;
         font-style: italic;
@@ -429,7 +429,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         left: 50%;
         top: 50%;
         transform: translate(-50%, -50%);
-        background: var(--article-bg); /* 与背景融为一体以遮断线条 */
+        background: var(--bg-body); /* 与背景融为一体以遮断线条 */
         padding: 0 1em;
         color: color-mix(in srgb, var(--article-text) 40%, transparent);
         font-family: Georgia, serif;
@@ -476,7 +476,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         background: color-mix(in srgb, var(--article-border) 10%, transparent);
     }
     .article-content tbody tr:hover {
-        background: color-mix(in srgb, var(--accent-color) 5%, transparent);
+        background: color-mix(in srgb, var(--accent-main) 5%, transparent);
     }
 
     /* --- 8. 图片展示与注脚 (Image & Figcaption) --- */
@@ -510,7 +510,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
     .article-content li code,
     .article-content table code {
         background: color-mix(in srgb, var(--article-border) 40%, transparent);
-        color: var(--accent-color);
+        color: var(--accent-main);
         padding: 0.2em 0.5em;
         border-radius: 6px;
         font-size: 0.85em;
@@ -525,8 +525,8 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         position: relative;
     }
     .article-content em {
-        font-family:
-            "KaiTi", "STKaiti", "Georgia", serif; /* 优雅的中文楷体倾斜 */
+        font-family: "KaiTi", "STKaiti", "Georgia", serif;
+        /* 优雅的中文楷体倾斜 */
         font-style: italic;
     }
 
@@ -608,7 +608,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         text-overflow: ellipsis;
     }
     .toc-item.active a {
-        color: var(--accent-color);
+        color: var(--accent-main);
         font-weight: 600;
         transform: translateX(4px);
     }
@@ -620,12 +620,12 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         transform: translateY(-50%);
         width: 4px;
         height: 16px;
-        background: var(--accent-color);
+        background: var(--accent-main);
         border-radius: 2px;
         z-index: 1;
     }
     .toc-item a:hover {
-        color: var(--accent-color);
+        color: var(--accent-main);
     }
 
     .back-to-top {
@@ -636,7 +636,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         height: 48px;
         border-radius: 50%;
         background: var(--article-text);
-        color: var(--article-bg);
+        color: var(--bg-body);
         display: flex;
         align-items: center;
         justify-content: center;
